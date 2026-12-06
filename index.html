@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Property Profitability Calculator</title>
+<meta name="description" content="Free online calculator for short-term rental buyers: check whether a property will make money before you buy it, with a year of income and costs, the cash you keep and break-even occupancy.">
+<link rel="canonical" href="https://jcgarcianaranjo.github.io/property-profitability-calculator/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work: a money tool a host uses before buying, calm and exact
+   IDEA a lender's deal worksheet: one question per page, the answer kept running in the margin
+   PICTURE live cash-per-month figure with a break-even meter; on results, cash vs occupancy line crossing zero
+   COLOUR Hosterling paper and pine, gold for the assumption, brick red for losing money
+   TYPE Fraunces display + Manrope text, as on hosterling.com
+   LAYOUT laptop: step rail | form | live margin; phone: step chips, form, slim sticky result bar */
+:root{color-scheme:light dark;--bg:light-dark(#FFFDF8,#101C16);--panel:light-dark(#fff,#15261E);--ink:light-dark(#15201A,#EEF2EE);--sub:light-dark(#4F5F56,#A9B6AE);--line:light-dark(rgba(21,32,26,.13),rgba(238,242,238,.13));--pine:light-dark(#2D5544,#7FB89A);--pine-deep:#15261E;--pine-t:light-dark(#E2EDE5,#1E3A2D);--gold:light-dark(#AF7B34,#DDAE63);--gold-t:light-dark(#F4E9D6,#3A2E1B);--red:light-dark(#B5523F,#E58A76);--red-t:light-dark(#F6E5E0,#3B211B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,44px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:20px}
+p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;color:var(--pine);text-decoration:none;font-size:18px}
+.brand span{color:var(--sub);font-weight:500}
+.head{padding:28px max(5vw,16px) 8px;max-width:1300px;margin:auto}
+.head p{color:var(--sub);margin-top:8px;max-width:66ch}
+.head p a{color:var(--pine);font-weight:700}
+.head .go{margin-top:16px}
+.head .go a{color:var(--bg)}
+.foot{max-width:1300px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--sub);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.foot a{color:var(--pine)}
+.sample{font-size:13px;color:var(--sub);margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:clamp(16px,3vw,40px);padding:20px max(5vw,16px) 64px;max-width:1300px;margin:auto;align-items:start}
+.rail{position:sticky;top:16px;display:grid;gap:2px}
+.rail button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--sub);font-weight:600;font-size:15px}
+.rail button b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font-size:13px;flex:none}
+.rail button.done b{background:var(--pine-t);border-color:transparent;color:var(--pine)}
+.rail button[aria-current=step]{background:var(--pine-t);color:var(--ink)}
+.rail button[aria-current=step] b{background:var(--pine);color:var(--bg);border-color:var(--pine)}
+.rail button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px)}
+.pane>p.lead{color:var(--sub);margin:8px 0 22px;max-width:62ch}
+.fields{display:grid;gap:14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:4px 18px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.f label{font-weight:600}
+.f small{grid-column:1;color:var(--sub);font-size:13.5px}
+.f .in{grid-row:1/span 2;grid-column:2}
+.in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);height:46px;padding:0 12px;gap:6px}
+.in:focus-within{border-color:var(--pine)}
+.in span{color:var(--sub);font-size:14px;white-space:nowrap}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;width:100%;height:100%;outline:none}
+input{text-align:right;font-variant-numeric:tabular-nums}
+input[type=text].txt{text-align:left}
+.calc{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:var(--pine-t);font-weight:600}
+.calc span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;min-height:46px;padding:0 20px;border-radius:999px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--pine);color:var(--bg)}
+.btn.sec{border:1.5px solid var(--line)}
+.btn.lnk{min-height:32px;padding:0 4px;color:var(--pine);text-decoration:underline;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13.5px;color:var(--sub);font-weight:600}
+.sc td .in{height:42px;min-width:92px}
+.sc td:first-child{min-width:210px;white-space:normal}
+.sc small{display:block;line-height:1.35;margin-top:2px}
+.sc .base{background:var(--pine-t)}
+.sc tr.out td{font-weight:700}
+.costs{display:grid}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 7em 36px;gap:8px;font-size:13.5px;color:var(--sub);font-weight:600;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ch span:nth-child(3){text-align:right}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,.6fr) 7em 36px;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.cr .in{height:42px}
+.cr .nm{grid-column:1/4;font-weight:600}
+.cr .yr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.cr .cat{grid-column:1}
+.cr .am{grid-column:3/5}
+.x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:var(--sub);font-size:20px}
+.x:hover{background:var(--red-t);color:var(--red)}
+.margin{position:sticky;top:16px;display:grid;gap:14px}
+.live{background:var(--pine-deep);color:#EEF2EE;border-radius:16px;padding:22px}
+.live .k{font-size:14px;color:rgba(238,242,238,.72)}
+.live .big{font-family:Fraunces,Georgia,serif;font-size:clamp(38px,4vw,50px);font-weight:650;letter-spacing:-.02em;line-height:1.05;margin:4px 0 2px;white-space:nowrap}
+.live .big.neg{color:#F0A08E}
+.live .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding-top:10px;margin-top:10px;border-top:1px solid rgba(238,242,238,.14)}
+.live .row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{margin-top:16px}
+.meter .bar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#8C3E2F 0 var(--be),#3D7359 var(--be) 100%)}
+.meter .pin{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:#DDAE63;left:var(--at);transform:translateX(-2px)}
+.meter .lg{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;color:rgba(238,242,238,.8);gap:8px}
+.note{font-size:13.5px;color:var(--sub);padding:0 4px}
+.verdict{padding:16px 18px;border-radius:12px;font-weight:600;margin:14px 0 22px}
+.verdict.ok{background:var(--pine-t)}
+.verdict.mid{background:var(--gold-t)}
+.verdict.bad{background:var(--red-t)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-bottom:24px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .k{font-size:14px;color:var(--sub)}
+.kpi .v{font-family:Fraunces,Georgia,serif;font-size:clamp(26px,3vw,34px);font-weight:650;white-space:nowrap;letter-spacing:-.02em}
+.neg{color:var(--red)}
+.fig{position:relative;min-height:300px;margin:8px 0 6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Manrope,sans-serif;fill:var(--sub);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+section.r{margin-top:34px}
+section.r>p{color:var(--sub);margin:6px 0 14px;max-width:64ch}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em 3.5em;gap:10px;align-items:center;font-size:15px}
+.br i{display:block;height:14px;border-radius:4px;background:var(--pine)}
+.br span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.br em{font-style:normal;color:var(--sub);text-align:right}
+.grid td{font-weight:600;font-size:14.5px}
+td:not(:first-child),th:not(:first-child){white-space:nowrap}
+.app.wide{grid-template-columns:200px minmax(0,1fr)}
+.app.wide .margin{display:none}
+.grid td.p{background:var(--pine-t)}
+.grid td.l{background:var(--red-t);color:var(--red)}
+.grid td.me{outline:2px solid var(--gold);outline-offset:-2px}
+.cta{margin-top:36px;padding:22px;border-radius:14px;background:var(--pine-deep);color:#EEF2EE;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.cta p{color:rgba(238,242,238,.8);margin-top:4px;max-width:52ch}
+.cta a{background:#DDAE63;color:#15261E;text-decoration:none}
+.fine{font-size:13px;color:var(--sub);margin-top:18px}
+@media(max-width:1080px){.app{grid-template-columns:minmax(0,1fr) 280px}.rail{grid-column:1/-1;position:static;display:flex;overflow-x:auto;gap:6px}.rail button{flex:none}}
+@media(max-width:1080px){.app.wide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);padding-bottom:120px}.margin{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:5;gap:0}.margin .note{display:none}.live{border-radius:14px 14px 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 14px}.live .big{font-size:28px;grid-row:1/span 2}.live .row{display:none}.live .k{font-size:12.5px}.meter{margin:4px 0 0}.meter .lg{font-size:12px;margin-top:4px}.f{grid-template-columns:minmax(0,1fr)}.f .in{grid-row:auto;grid-column:1}.br{grid-template-columns:minmax(0,1fr) 6em;row-gap:2px}.ch{display:none}.cr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.cr .nm{grid-column:1/3}.cr .yr{grid-column:1/3;grid-row:4;text-align:left;font-size:14px;color:var(--sub)}.cr .x{grid-column:3;grid-row:1}.cr .cat{grid-column:1/3}.cr .fq{grid-column:1}.cr .am{grid-column:2}.top .btn{display:none}.cr .yr::before{content:attr(data-l)}.br i{grid-column:1/-1;grid-row:2}.br em{display:none}}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){.pane{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="https://hosterling.com">Hosterling <span>· Free tools</span></a><a class="btn sec" href="https://hosterling.com" style="min-height:38px">Track a property you own</a></header>
+<div class="head">
+  <h1>Free online property profitability calculator</h1>
+  <p>A calculator for checking whether a short-term rental you are thinking of buying will be profitable, before you make an offer. It prices out a full year of income and costs and tells you whether the property pays for itself.</p>
+  <p>Once you are renting, <a href="https://hosterling.com">Hosterling</a> keeps the real numbers for you. It connects your bookings and bank accounts and gives you a live P&amp;L, tasks and messages for your cleaners, and tax-ready reports, so you always know what each property actually earns.</p>
+  <p class="go"><a class="btn pri" href="https://hosterling.com">Go to Hosterling.com</a></p>
+  <p class="sample">Filled in with a sample cabin so you can see it working. <button class="btn lnk" id="clear">Start empty</button><button class="btn lnk" id="reload">Use the sample again</button></p>
+</div>
+<main class="app">
+  <nav class="rail" id="rail" aria-label="Steps"></nav>
+  <div id="pane"></div>
+  <aside class="margin">
+    <div class="live" aria-live="polite">
+      <div class="k">Cash you keep each month · base case</div>
+      <div class="big" id="lv">$0</div>
+      <div class="meter"><div class="bar" id="mb"><i class="pin"></i></div><div class="lg"><span id="lbe">Break-even —</span><span id="lat">You assumed —</span></div></div>
+      <div class="row"><span>Money coming in</span><b id="lrev"></b></div>
+      <div class="row"><span>Net income (tax view)</span><b id="lnet"></b></div>
+      <div class="row"><span>Cash to get started</span><b id="lstart"></b></div>
+    </div>
+    <p class="note">Red is where the property loses money, the gold mark is the occupancy you assumed. Updates as you type.</p>
+  </aside>
+</main>
+<footer class="foot"><span>Made by <a href="https://hosterling.com">Hosterling</a>, bookkeeping and operations for short-term rental hosts.</span><a href="https://github.com/jcgarcianaranjo/property-profitability-calculator">Source on GitHub</a></footer>
+<script>
+{
+const CATS=['Advertising','Auto and travel','Cleaning and maintenance','Commissions','Insurance','Legal and other professional fees','Management fees','Repairs','Supplies','Taxes','Utilities','Other'];
+const FREQ=['Monthly','Annually','Per stay','% of revenue'];
+const SAMPLE={p:{name:'3-bed cabin, Blue Ridge GA',price:385000,closing:11500,furnish:36000,repairs:7500,cushion:15000,land:.2},
+loan:{down:.2,rate:.0675,years:30},
+sc:[{nights:345,occ:.52,adr:255,clean:150,los:2.8,other:1000},{nights:345,occ:.62,adr:295,clean:150,los:3.1,other:1800},{nights:345,occ:.70,adr:310,clean:150,los:3.4,other:2600}],
+costs:[['Airbnb host service fee','Advertising','% of revenue',0,.155],['Listing photos & copywriting','Advertising','Annually',600],['Pricing tool','Advertising','Monthly',25],['Driving to the property','Auto and travel','Annually',900],['Turnover cleaning','Cleaning and maintenance','Per stay',135],['Lawn, snow & outside upkeep','Cleaning and maintenance','Monthly',120],['Hot tub service','Cleaning and maintenance','Monthly',160],['Pest control','Cleaning and maintenance','Annually',400],['Short-term rental insurance','Insurance','Annually',2400],['Umbrella liability policy','Insurance','Annually',350],['Accountant — taxes & filings','Legal and other professional fees','Annually',900],['Repairs & handyman','Repairs','Monthly',250],['Guest consumables','Supplies','Per stay',18],['Linens & towel replacement','Supplies','Annually',900],['Property tax','Taxes','Annually',4600],['Business license & permits','Taxes','Annually',350],['Electricity','Utilities','Monthly',240],['Water & sewer','Utilities','Monthly',85],['Internet','Utilities','Monthly',80],['Trash & recycling','Utilities','Monthly',35],['Smart locks & noise monitor','Utilities','Monthly',15],['Bank fees & software','Other','Monthly',40]].map(([n,c,f,a,p])=>({n,c,f,a:a||0,p:p||0})),
+reserve:.05};
+const EMPTY={p:{name:'',price:0,closing:0,furnish:0,repairs:0,cushion:0,land:0},loan:{down:0,rate:0,years:30},sc:[0,1,2].map(()=>({nights:0,occ:0,adr:0,clean:0,los:0,other:0})),costs:[{n:'Airbnb host service fee',c:'Advertising',f:'% of revenue',a:0,p:.155}],reserve:0};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=clone(window.claude?.hot?.data?.S??SAMPLE),step=window.claude?.hot?.data?.step??0;
+window.claude?.hot?.snapshot?.(()=>({S,step}));
+const STEPS=['The property','The loan','What it earns','Running costs','Savings','Results'];
+const usd=v=>(v<0?'−':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-US');
+const pc=(v,d=0)=>(v*100).toFixed(d)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>k.split('.').reduce((o,x)=>o[x],S);
+const put=(k,v)=>{const a=k.split('.'),l=a.pop();a.reduce((o,x)=>o[x],S)[l]=v};
+
+function calc(S){
+  const P=S.p,L=S.loan,C=S.costs,r=L.rate/12,loan=P.price*(1-L.down);
+  const pmt=loan===0?0:r===0?loan/(L.years*12):loan*r/(1-(1+r)**-(L.years*12));
+  const mort=pmt*12;
+  const bal12=r===0?loan-pmt*12:loan*(1+r)**12-pmt*((1+r)**12-1)/r;
+  const interest=loan===0?0:mort-(loan-bal12);
+  const start=P.price*L.down+P.closing+P.furnish+P.repairs+P.cushion;
+  const dep=(P.price?P.price*(1-P.land)/27.5:0)+P.furnish/5;
+  const sum=f=>C.filter(c=>c.f===f).reduce((t,c)=>t+(f==='% of revenue'?c.p:c.a),0);
+  const fixed=sum('Annually')+sum('Monthly')*12,perStay=sum('Per stay'),pct=sum('% of revenue'),pt=pct+S.reserve;
+  const yr=(c,x)=>c.f==='Monthly'?c.a*12:c.f==='Annually'?c.a:c.f==='Per stay'?c.a*x.stays:c.p*x.rev;
+  const sc=S.sc.map(s=>{
+    const booked=s.nights*s.occ,stays=s.los?booked/s.los:0,rev=booked*s.adr+stays*s.clean+s.other;
+    const x={booked,stays,rev};x.cost=fixed+perStay*stays+pct*rev;x.left=rev-x.cost;
+    x.net=x.left-interest-dep;x.margin=rev?x.net/rev:null;x.afterMort=x.left-mort;x.cash=x.afterMort-rev*S.reserve;x.roi=start?x.cash/start:null;
+    const contrib=(s.adr+(s.los?s.clean/s.los:0))*(1-pt)-(s.los?perStay/s.los:0);
+    x.be=(contrib<=0||!s.nights)?null:((fixed+mort)-s.other*(1-pt))/contrib/s.nights;
+    x.low=(!booked||pt>=1)?null:(((fixed+mort)-s.other*(1-pt))/booked+(s.los?perStay/s.los:0))/(1-pt)-(s.los?s.clean/s.los:0);
+    x.line=o=>o*s.nights*contrib+s.other*(1-pt)-(fixed+mort);
+    return x});
+  const b=sc[1],cats=CATS.map(n=>({n,v:C.filter(c=>c.c===n).reduce((t,c)=>t+yr(c,b),0)})).filter(c=>c.v>0).sort((a,z)=>z.v-a.v);
+  const s=S.sc[1],cb=(rate)=>(rate+(s.los?s.clean/s.los:0))*(1-pt)-(s.los?perStay/s.los:0);
+  const occs=[-.15,-.08,0,.06,.12].map(d=>s.occ+d),rates=[-60,-30,0,30,60].map(d=>s.adr+d);
+  const grid=occs.map(o=>rates.map(a=>o*s.nights*cb(a)+s.other*(1-pt)-(fixed+mort)));
+  return {pmt,mort,interest,start,dep,loan,sc,cats,occs,rates,grid,yr}
+}
+
+const inp=(k,u,kind)=>{const v=get(k);const pct=u==='%';const val=kind==='text'?esc(v):(pct?+(v*100).toFixed(2):v)||'';
+  return `<div class="in">${u==='$'?'<span>$</span>':''}<input id="i-${k.replace(/\./g,'-')}" data-k="${k}" ${pct?'data-pct':''} ${kind==='text'?'type="text" class="txt"':'type="number" step="any" inputmode="decimal" min="0"'} value="${val}" aria-label="${k}">${u&&u!=='$'?`<span>${u}</span>`:''}</div>`};
+const field=([label,k,u,hint,kind])=>`<div class="f"><label for="i-${k.replace(/\./g,'-')}">${label}</label>${inp(k,u,kind)}<small>${hint}</small></div>`;
+
+const F1=[['Property name or address','p.name','','So you can tell your deals apart','text'],['Purchase price','p.price','$','What you would pay, or what you paid'],['Closing costs','p.closing','$','Lender fees, title, escrow, prepaids: ask for a Loan Estimate'],['Furnishing, setup & photography','p.furnish','$','Everything from beds to the coffee maker to the photographer'],['Repairs before you open','p.repairs','$','From the inspection report and your own walkthrough'],['Starting cash cushion','p.cushion','$','Three to six months of fixed costs, held back on day one'],['Share of the price that is land','p.land','%','From the county assessor. Land does not count for wear and tear']];
+const F2=[['Down payment','loan.down','%','Second homes and investment loans usually want 15–25% down'],['Interest rate (per year)','loan.rate','%','Get a real quote: investment-property rates run higher'],['Loan length','loan.years','years','Usually 30']];
+const ROWS=[['Nights you can rent per year','nights','nights','365 minus your own use, blocked dates and turnover gaps'],['How full it is','occ','%','Occupancy of five real comps, marked down for your first year'],['Average nightly rate','adr','$','The middle rate of five true comps, not the market average'],['Cleaning fee you charge guests','clean','$','What the guest pays. Your cleaner goes in running costs'],['Average nights per stay','los','nights','Sets how many turnovers you pay for'],['Other income per year','other','$','Pet fees, extra guests, early check-in, late checkout']];
+
+function view(){
+  const R=calc(S);
+  if(step===0)return `<h2>The property</h2><p class="lead">What it costs to buy it and open the doors. If you already own it, fill it in the same way.</p><div class="fields">${F1.map(field).join('')}</div>`;
+  if(step===1)return `<h2>The loan</h2><p class="lead">Only the interest is a cost on your taxes. The full payment is what leaves your bank account.</p><div class="fields">${F2.map(field).join('')}
+    <div class="calc"><span>Loan amount</span><span id="c-loan">${usd(R.loan)}</span></div><div class="calc"><span>Monthly payment, loan and interest</span><span id="c-pmt">${usd(R.pmt)}</span></div><div class="calc"><span>Interest paid in year one</span><span id="c-int">${usd(R.interest)}</span></div><div class="calc"><span>Total cash to get started</span><span id="c-start">${usd(R.start)}</span></div></div>`;
+  if(step===2)return `<h2>What it will earn</h2><p class="lead">Build the same year three ways. Only how full it is, the nightly rate and the length of stay usually change.</p>
+    <div class="scroll"><table class="sc"><thead><tr><th></th><th>Conservative</th><th class="base">Base case</th><th>Optimistic</th></tr></thead><tbody>
+    ${ROWS.map(([l,k,u,h])=>`<tr><td><b>${l}</b><small style="color:var(--sub)">${h}</small></td>${[0,1,2].map(i=>`<td${i===1?' class="base"':''}>${inp(`sc.${i}.${k}`,u==='nights'?'':u)}</td>`).join('')}</tr>`).join('')}
+    <tr class="out"><td>Money coming in</td>${R.sc.map((x,i)=>`<td${i===1?' class="base"':''} id="c-rev${i}">${usd(x.rev)}</td>`).join('')}</tr></tbody></table></div>`;
+  if(step===3){const b=R.sc[1];return `<h2>What it costs to run</h2><p class="lead">A starting list: delete any line that does not apply and add any that does. <b>Per stay</b> grows with turnovers, <b>% of revenue</b> grows with bookings.</p>
+    <div class="costs"><div class="ch"><span>Cost and tax category</span><span>How often and amount</span><span>Per year, base</span></div>
+    ${S.costs.map((c,i)=>`<div class="cr"><div class="in nm"><input type="text" class="txt" id="cn${i}" data-c="${i}" data-f="n" value="${esc(c.n)}" aria-label="Cost name"></div>
+    <div class="yr" id="cy${i}" data-l="Per year, base: ">${usd(R.yr(c,b))}</div><button class="x" data-del="${i}" aria-label="Delete ${esc(c.n)}">×</button>
+    <div class="in cat"><select id="cc${i}" data-c="${i}" data-f="c" aria-label="Tax category">${CATS.map(n=>`<option${n===c.c?' selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="in fq"><select id="cf${i}" data-c="${i}" data-f="f" aria-label="How often">${FREQ.map(n=>`<option${n===c.f?' selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="in am">${c.f==='% of revenue'?'':'<span>$</span>'}<input type="number" step="any" min="0" inputmode="decimal" id="ca${i}" data-c="${i}" data-f="${c.f==='% of revenue'?'p':'a'}" value="${c.f==='% of revenue'?+(c.p*100).toFixed(2):c.a||''}" aria-label="Amount">${c.f==='% of revenue'?'<span>%</span>':''}</div></div>`).join('')}
+    </div><div class="nav" style="margin-top:12px"><button class="btn sec" id="add">+ Add a cost</button><div class="calc" style="flex:1"><span>Total cost of running it, base case</span><span id="c-cost">${usd(b.cost)}</span></div></div>`}
+  if(step===4)return `<h2>Savings and wear and tear</h2><p class="lead">Two numbers that are easy to forget: money set aside for the roof and the HVAC, and the paper cost of the building wearing out.</p><div class="fields">
+    ${field(['Money set aside for big repairs','reserve','% of income','Set aside 4–8% of income for the roof, the HVAC, the deck'])}
+    <div class="calc"><span>Wear and tear on the building, per year</span><span>${usd(S.p.price?S.p.price*(1-S.p.land)/27.5:0)}</span></div><div class="calc"><span>Wear and tear on the furniture, per year</span><span>${usd(S.p.furnish/5)}</span></div><div class="calc"><span>Total wear and tear (depreciation)</span><span id="c-dep">${usd(R.dep)}</span></div>
+    <p class="note">The building over 27.5 years and furniture over 5. A cost on paper only: no money leaves your account. Confirm the method with your CPA.</p></div>`;
+  return results(R);
+}
+
+function results(R){
+  const [c,b,o]=R.sc;
+  const v=!b.rev?['','Fill in the earlier pages and this line will tell you whether the property pays for itself.']:b.cash<0?['bad','At your base case this property costs more to own than it brings in. It needs a lower price, more money down, or different assumptions.']:c.cash<0?['mid','This property pays for itself in your base case but not in your conservative one. Everything rides on the occupancy and nightly rate you entered.']:['ok','This property pays for itself in all three cases. Now check that the occupancy and nightly rate you entered are ones a real property nearby actually achieves.'];
+  const row=(l,f,cls='')=>`<tr class="${cls}"><td>${l}</td>${R.sc.map(x=>`<td${f(x)<0?' class="neg"':''}>${f(x)===null?'—':typeof f(x)==='string'?f(x):usd(f(x))}</td>`).join('')}</tr>`;
+  const tot=R.cats.reduce((t,x)=>t+x.v,0),mx=R.cats[0]?.v||1;
+  return `<h2>${esc(S.p.name||'Your property')}: the year ahead</h2>
+  <div class="verdict ${v[0]}">${v[1]}</div>
+  <div class="kpis"><div class="kpi"><div class="k">Money coming in</div><div class="v">${usd(b.rev)}</div></div><div class="kpi"><div class="k">Net income, tax view</div><div class="v ${b.net<0?'neg':''}">${usd(b.net)}</div></div><div class="kpi"><div class="k">Cash you keep, per year</div><div class="v ${b.cash<0?'neg':''}">${usd(b.cash)}</div></div><div class="kpi"><div class="k">Return on cash put in</div><div class="v ${b.cash<0?'neg':''}">${b.roi===null?'—':pc(b.roi,1)}</div></div></div>
+  <h3>Cash you keep at any occupancy, base case</h3>
+  <div class="fig" id="fig"><svg id="ch" role="img" aria-label="Cash kept per year against occupancy"></svg></div>
+  <section class="r"><h3>Your year, three ways</h3><p>Net income is what your tax return uses. Cash you keep is what reaches your bank account after the full mortgage payment and repair savings.</p>
+  <div class="scroll"><table><thead><tr><th></th><th>Conservative</th><th>Base case</th><th>Optimistic</th></tr></thead><tbody>
+  ${row('How full it is',x=>null)}`.replace('<td>—</td><td>—</td><td>—</td>',S.sc.map(s=>`<td>${pc(s.occ)}</td>`).join(''))+`
+  ${row('Nights booked',x=>Math.round(x.booked).toString())}${row('Money coming in',x=>x.rev)}${row('Cost of running it',x=>x.cost)}${row('Left after running costs',x=>x.left,'out')}
+  ${row('Mortgage interest',x=>R.interest)}${row('Wear and tear',x=>R.dep)}${row('<b>Net income</b>',x=>x.net)}${row('Net margin',x=>x.margin===null?null:pc(x.margin,1))}
+  ${row('Left after the mortgage',x=>x.afterMort)}${row('<b>Cash you keep, per year</b>',x=>x.cash)}${row('Cash you keep, per month',x=>x.cash/12)}${row('Return on investment',x=>x.roi===null?null:pc(x.roi,1))}
+  </tbody></table></div></section>
+  <section class="r"><h3>How full does it need to be?</h3><p>Ten points of cushion or more is comfortable. Less than that and everything has to go right.</p>
+  <div class="scroll"><table><thead><tr><th></th><th>Conservative</th><th>Base case</th><th>Optimistic</th></tr></thead><tbody>
+  <tr><td>Break-even occupancy</td>${R.sc.map(x=>`<td>${x.be===null?'—':pc(x.be,1)}</td>`).join('')}</tr>
+  <tr><td>How full you assumed</td>${S.sc.map(s=>`<td>${pc(s.occ)}</td>`).join('')}</tr>
+  <tr><td><b>Your cushion</b></td>${R.sc.map((x,i)=>{const d=x.be===null?null:S.sc[i].occ-x.be;return `<td${d<0?' class="neg"':''}><b>${d===null?'—':(d<0?'−':'+')+Math.abs(d*100).toFixed(1)+' pts'}</b></td>`}).join('')}</tr>
+  <tr><td>Lowest nightly rate that works</td>${R.sc.map(x=>`<td>${x.low===null?'—':usd(x.low)}</td>`).join('')}</tr></tbody></table></div></section>
+  <section class="r"><h3>Where the money goes</h3><p>Base case, biggest first, ${usd(tot)} a year before the mortgage.</p>
+  <div class="bars">${R.cats.map(x=>`<div class="br"><div>${x.n}</div><i style="width:${x.v/mx*100}%"></i><span>${usd(x.v)}</span><em>${pc(x.v/tot)}</em></div>`).join('')}</div></section>
+  <section class="r"><h3>What if you are wrong?</h3><p>Cash you would keep in a year at other occupancies and nightly rates. Red loses money; the outlined cell is your base case.</p>
+  <div class="scroll"><table class="grid"><thead><tr><th>How full \\ Rate</th>${R.rates.map(a=>`<th>${usd(a)}</th>`).join('')}</tr></thead><tbody>
+  ${R.grid.map((r,i)=>`<tr><th style="text-align:left">${pc(R.occs[i])}</th>${r.map((v,j)=>`<td class="${v<0?'l':'p'}${i===2&&j===2?' me':''}">${usd(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <div class="cta"><div><h3>Bought it? See what it really earns.</h3><p>Hosterling replaces these estimates with your real numbers: Airbnb payouts matched to your bank deposits, a live P&amp;L for every property, tasks for your cleaners and reports your accountant can use at tax time. 30 days free, no credit card.</p></div><a class="btn" href="https://hosterling.com">Try Hosterling free</a></div>
+  <p class="fine">Estimates only, not tax advice. How wear and tear is calculated, what is deductible and how lodging tax is handled depend on your situation: confirm with a CPA before you rely on them.</p>`;
+}
+
+const $=id=>document.getElementById(id);
+function draw(){const s=$('ch');if(!s)return;const R=calc(S),b=R.sc[1],W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const m={l:W<520?52:70,r:16,t:18,b:34},w=W-m.l-m.r,h=H-m.t-m.b,f=b.line;
+  const lo=Math.min(f(0),f(1),0),hi=Math.max(f(0),f(1),0),pad=(hi-lo)*.08||1,y0=lo-pad,y1=hi+pad;
+  const X=o=>m.l+o*w,Y=v=>m.t+(y1-v)/(y1-y0)*h,occ=S.sc[1].occ;
+  const step=[1e3,2e3,5e3,1e4,2e4,5e4,1e5].find(st=>(y1-y0)/st<=(W<520?4:6))||2e5;
+  let g='';for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'stroke-width="2" stroke="var(--sub)"':''}/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v===0?'$0':(v<0?'−':'')+'$'+Math.abs(v/1000)+'k'}</text>`;
+  for(let o=0;o<=1.001;o+=W<520?.25:.1)g+=`<text x="${X(o)}" y="${H-10}" text-anchor="middle">${Math.round(o*100)}%</text>`;
+  const be=b.be,cx=be!==null&&be>0&&be<1?be:null;
+  const area=(a,z,col)=>`<path d="M${X(a)},${Y(0)} L${X(a)},${Y(f(a))} L${X(z)},${Y(f(z))} L${X(z)},${Y(0)}Z" fill="${col}" opacity=".9"/>`;
+  g+=cx!==null?area(0,cx,'var(--red-t)')+area(cx,1,'var(--pine-t)'):area(0,1,f(1)<0?'var(--red-t)':'var(--pine-t)');
+  g+=`<line x1="${X(0)}" y1="${Y(f(0))}" x2="${X(1)}" y2="${Y(f(1))}" stroke="var(--pine)" stroke-width="3"/>`;
+  if(cx!==null)g+=`<circle cx="${X(cx)}" cy="${Y(0)}" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="${X(cx)+(cx>.6?-10:10)}" y="${Y(0)+(f(1)>0?22:-12)}" text-anchor="${cx>.6?'end':'start'}" style="fill:var(--ink);font-weight:700">Break-even ${pc(cx,1)}</text>`;
+  g+=`<line x1="${X(occ)}" x2="${X(occ)}" y1="${m.t}" y2="${m.t+h}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(occ)}" cy="${Y(f(occ))}" r="6" fill="var(--gold)"/><text x="${X(occ)+(occ>.6?-10:10)}" y="${m.t+14}" text-anchor="${occ>.6?'end':'start'}" style="fill:var(--ink);font-weight:700">You assumed ${pc(occ)}: ${usd(f(occ))}/yr</text>`;
+  s.innerHTML=g}
+const ro=new ResizeObserver(draw);
+
+function live(){const R=calc(S),b=R.sc[1];$('lv').textContent=usd(b.cash/12);$('lv').classList.toggle('neg',b.cash<0);
+  $('lrev').textContent=usd(b.rev);$('lnet').textContent=usd(b.net);$('lstart').textContent=usd(R.start);
+  const be=b.be,occ=S.sc[1].occ;$('mb').style.setProperty('--be',be===null?'100%':pc(Math.min(Math.max(be,0),1),1));$('mb').style.setProperty('--at',pc(Math.min(occ,1),1));
+  $('lbe').textContent='Break-even '+(be===null?'—':pc(be,0));$('lat').textContent='You assumed '+pc(occ);
+  const t=(id,v)=>{const e=$(id);if(e)e.textContent=v};t('c-loan',usd(R.loan));t('c-pmt',usd(R.pmt));t('c-int',usd(R.interest));t('c-start',usd(R.start));t('c-dep',usd(R.dep));t('c-cost',usd(b.cost));
+  R.sc.forEach((x,i)=>t('c-rev'+i,usd(x.rev)));S.costs.forEach((c,i)=>t('cy'+i,usd(R.yr(c,b))))}
+
+function render(){$('rail').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" class="${i<step?'done':''}" ${i===step?'aria-current="step"':''}><b>${i<step?'✓':i+1}</b>${s}</button>`).join('');
+  $('pane').innerHTML=`<div class="pane">${view()}<div class="nav">${step?'<button class="btn sec" data-go="'+(step-1)+'">Back</button>':'<span></span>'}${step<5?`<button class="btn pri" data-go="${step+1}">${step===4?'See the results':'Next: '+STEPS[step+1]}</button>`:'<button class="btn sec" data-go="0">Change the numbers</button>'}</div></div>`;
+  document.querySelector('.app').classList.toggle('wide',step===5);ro.disconnect();if($('ch'))ro.observe($('ch'));live()}
+
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k){put(t.dataset.k,t.type==='text'?t.value:(+t.value||0)/('pct' in t.dataset?100:1));live();return}
+  if(t.dataset.c){const c=S.costs[+t.dataset.c],f=t.dataset.f;
+    if(f==='f'){c.f=t.value;render();return}c[f]=f==='n'||f==='c'?t.value:(+t.value||0)/(f==='p'?100:1);live()}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),d=e.target.closest('[data-del]');
+  if(g){step=+g.dataset.go;render();scrollTo({top:Math.min(scrollY,$('rail').getBoundingClientRect().top+scrollY-12)})}
+  else if(d){S.costs.splice(+d.dataset.del,1);render()}
+  else if(e.target.id==='add'){S.costs.push({n:'New cost',c:'Other',f:'Monthly',a:0,p:0});render();$('cn'+(S.costs.length-1))?.select()}
+  else if(e.target.id==='clear'){S=clone(EMPTY);step=0;render()}
+  else if(e.target.id==='reload'){S=clone(SAMPLE);render()}});
+render();
+}
+</script>
+</body>
+</html>
