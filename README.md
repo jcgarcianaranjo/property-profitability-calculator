@@ -2,7 +2,7 @@
 
 A free online calculator for checking whether a short-term rental you are thinking of buying will be profitable.
 
-**Use it here: https://jcgarcianaranjo.github.io/property-profitability-calculator/**
+**Use it here: https://hosterling.com/free-online-property-profitability-calculator**
 
 A five-step wizard asks for the property, the loan, what it will earn (conservative, base and optimistic), its running costs and repair savings. It then shows:
 
