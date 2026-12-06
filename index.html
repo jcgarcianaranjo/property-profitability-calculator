@@ -6,6 +6,7 @@
 <title>Free Property Profitability Calculator</title>
 <meta name="description" content="Free online calculator for short-term rental buyers: check whether a property will make money before you buy it, with a year of income and costs, the cash you keep and break-even occupancy.">
 <link rel="canonical" href="https://jcgarcianaranjo.github.io/property-profitability-calculator/">
+<link rel="icon" type="image/png" href="favicon-32-v3.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -15,8 +16,7 @@
    COLOUR Hosterling paper and pine, gold for the assumption, brick red for losing money
    TYPE Fraunces display + Manrope text, as on hosterling.com
    LAYOUT laptop: step rail | form | live margin; phone: step chips, form, slim sticky result bar */
-:root{color-scheme:light dark;--bg:light-dark(#FFFDF8,#101C16);--panel:light-dark(#fff,#15261E);--ink:light-dark(#15201A,#EEF2EE);--sub:light-dark(#4F5F56,#A9B6AE);--line:light-dark(rgba(21,32,26,.13),rgba(238,242,238,.13));--pine:light-dark(#2D5544,#7FB89A);--pine-deep:#15261E;--pine-t:light-dark(#E2EDE5,#1E3A2D);--gold:light-dark(#AF7B34,#DDAE63);--gold-t:light-dark(#F4E9D6,#3A2E1B);--red:light-dark(#B5523F,#E58A76);--red-t:light-dark(#F6E5E0,#3B211B)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#FFFDF8,#101C16);--panel:light-dark(#fff,#15261E);--ink:light-dark(#15201A,#EEF2EE);--sub:light-dark(#4F5F56,#A9B6AE);--line:light-dark(rgba(21,32,26,.13),rgba(238,242,238,.13));--pine:light-dark(#2D5544,#7FB89A);--pine-deep:#15261E;--pine-t:light-dark(#E2EDE5,#1E3A2D);--gold:light-dark(#AF7B34,#DDAE63);--gold-t:light-dark(#F4E9D6,#3A2E1B);--red:light-dark(#B5523F,#E58A76);--red-t:light-dark(#F6E5E0,#3B211B)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
@@ -25,19 +25,14 @@ h1{font-size:clamp(30px,4.2vw,44px)}
 h2{font-size:clamp(24px,3vw,32px)}
 h3{font-size:20px}
 p{margin:0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.brand{font-weight:800;color:var(--pine);text-decoration:none;font-size:18px}
-.brand span{color:var(--sub);font-weight:500}
-.head{padding:28px max(5vw,16px) 8px;max-width:1300px;margin:auto}
+.head{padding:28px var(--gut) 8px;max-width:var(--wrap);margin:auto}
 .head p{color:var(--sub);margin-top:8px;max-width:66ch}
 .head p a{color:var(--pine);font-weight:700}
 .head .go{margin-top:16px}
 .head .go a{color:var(--bg)}
-.foot{max-width:1300px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--sub);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
-.foot a{color:var(--pine)}
 .sample{font-size:13px;color:var(--sub);margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.app{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:clamp(16px,3vw,40px);padding:20px max(5vw,16px) 64px;max-width:1300px;margin:auto;align-items:start}
-.rail{position:sticky;top:16px;display:grid;gap:2px}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:clamp(16px,3vw,40px);padding:20px var(--gut) 64px;max-width:var(--wrap);margin:auto;align-items:start}
+.rail{position:sticky;top:90px;display:grid;gap:2px}
 .rail button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--sub);font-weight:600;font-size:15px}
 .rail button b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font-size:13px;flex:none}
 .rail button.done b{background:var(--pine-t);border-color:transparent;color:var(--pine)}
@@ -85,7 +80,7 @@ thead th{font-size:13.5px;color:var(--sub);font-weight:600}
 .cr .am{grid-column:3/5}
 .x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:var(--sub);font-size:20px}
 .x:hover{background:var(--red-t);color:var(--red)}
-.margin{position:sticky;top:16px;display:grid;gap:14px}
+.margin{position:sticky;top:90px;display:grid;gap:14px}
 .live{background:var(--pine-deep);color:#EEF2EE;border-radius:16px;padding:22px}
 .live .k{font-size:14px;color:rgba(238,242,238,.72)}
 .live .big{font-family:Fraunces,Georgia,serif;font-size:clamp(38px,4vw,50px);font-weight:650;letter-spacing:-.02em;line-height:1.05;margin:4px 0 2px;white-space:nowrap}
@@ -129,13 +124,51 @@ td:not(:first-child),th:not(:first-child){white-space:nowrap}
 .fine{font-size:13px;color:var(--sub);margin-top:18px}
 @media(max-width:1080px){.app{grid-template-columns:minmax(0,1fr) 280px}.rail{grid-column:1/-1;position:static;display:flex;overflow-x:auto;gap:6px}.rail button{flex:none}}
 @media(max-width:1080px){.app.wide{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);padding-bottom:120px}.margin{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:5;gap:0}.margin .note{display:none}.live{border-radius:14px 14px 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 14px}.live .big{font-size:28px;grid-row:1/span 2}.live .row{display:none}.live .k{font-size:12.5px}.meter{margin:4px 0 0}.meter .lg{font-size:12px;margin-top:4px}.f{grid-template-columns:minmax(0,1fr)}.f .in{grid-row:auto;grid-column:1}.br{grid-template-columns:minmax(0,1fr) 6em;row-gap:2px}.ch{display:none}.cr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.cr .nm{grid-column:1/3}.cr .yr{grid-column:1/3;grid-row:4;text-align:left;font-size:14px;color:var(--sub)}.cr .x{grid-column:3;grid-row:1}.cr .cat{grid-column:1/3}.cr .fq{grid-column:1}.cr .am{grid-column:2}.top .btn{display:none}.cr .yr::before{content:attr(data-l)}.br i{grid-column:1/-1;grid-row:2}.br em{display:none}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);padding-bottom:120px}.margin{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:5;gap:0}.margin .note{display:none}.live{border-radius:14px 14px 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 14px}.live .big{font-size:28px;grid-row:1/span 2}.live .row{display:none}.live .k{font-size:12.5px}.meter{margin:4px 0 0}.meter .lg{font-size:12px;margin-top:4px}.f{grid-template-columns:minmax(0,1fr)}.f .in{grid-row:auto;grid-column:1}.br{grid-template-columns:minmax(0,1fr) 6em;row-gap:2px}.ch{display:none}.cr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.cr .nm{grid-column:1/3}.cr .yr{grid-column:1/3;grid-row:4;text-align:left;font-size:14px;color:var(--sub)}.cr .x{grid-column:3;grid-row:1}.cr .cat{grid-column:1/3}.cr .fq{grid-column:1}.cr .am{grid-column:2}.cr .yr::before{content:attr(data-l)}.br i{grid-column:1/-1;grid-row:2}.br em{display:none}}
 @media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:no-preference){.pane{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}}}
+/* Hosterling site header and footer, as on hosterling.com */
+:root{--fg:#15201A;--line-2:rgba(21,32,26,.07);--night:#101C16;--d-fg:#EEF2EE;--d-sub:rgba(238,242,238,.68);--d-line:rgba(238,242,238,.12);--sans:"Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--ease:cubic-bezier(.2,.75,.2,1);--wrap:1200px;--gut:clamp(16px,4vw,40px)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+.nav{position:sticky;top:0;z-index:50;transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+.nav.solid{background:rgba(247,245,239,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--line-2)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:74px}
+.nav .logo{display:flex;align-items:center;height:100%}
+.nav .logo img{height:58px;width:auto}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0 auto;padding:0}
+.nav ul a{text-decoration:none;font-weight:600;font-size:15px;color:var(--sub);transition:color .2s}
+.nav ul a:hover{color:var(--fg)}
+.nav .signin{text-decoration:none;font-weight:600;font-size:15px;color:var(--fg)}
+.nav .btn{min-height:0;padding:12px 20px;font:700 14.5px/1 var(--sans);text-decoration:none}
+.nav .btn-primary{background:var(--pine);color:#fff;box-shadow:0 10px 24px -10px rgba(45,85,68,.7)}
+.nav .btn-primary:hover{background:var(--pine-deep)}
+footer{background:var(--night);color:var(--d-sub);font-size:14.5px}
+footer .wrap{display:grid;grid-template-columns:1.4fr repeat(6,1fr);gap:32px;padding-top:64px;padding-bottom:40px}
+footer img{height:28px;width:auto;margin-bottom:16px}
+footer h5{font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--d-fg);margin:6px 0 16px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+footer a{text-decoration:none;color:var(--d-sub)}
+footer a:hover{color:var(--d-fg)}
+footer .bot{grid-column:1/-1;border-top:1px solid var(--d-line);padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px}
+@media (max-width:920px){.nav ul{display:none}.nav .signin{margin-left:auto}}
+@media (max-width:480px){.nav .signin{display:none}.nav .btn{margin-left:auto}.nav .logo img{height:44px}}
+@media (max-width:1100px){footer .wrap{grid-template-columns:repeat(3,1fr)}footer .brand{grid-column:1/-1}}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr 1fr}footer .brand{grid-column:1/-1}footer{padding-bottom:96px}}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="https://hosterling.com">Hosterling <span>· Free tools</span></a><a class="btn sec" href="https://hosterling.com" style="min-height:38px">Track a property you own</a></header>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="https://hosterling.com/" aria-label="Hosterling home"><img src="hosterling-logo.png" alt="Hosterling" width="96" height="30"></a>
+    <ul>
+      <li><a href="https://hosterling.com/features">Features</a></li>
+      <li><a href="https://hosterling.com/#compare">Compare</a></li>
+      <li><a href="https://hosterling.com/#pricing">Pricing</a></li>
+    </ul>
+    <a class="signin" href="https://hosterling.com/login">Log in</a>
+    <a class="btn btn-primary" href="https://hosterling.com/signup">Sign up</a>
+  </div>
+</header>
 <div class="head">
   <h1>Free online property profitability calculator</h1>
   <p>A calculator for checking whether a short-term rental you are thinking of buying will be profitable, before you make an offer. It prices out a full year of income and costs and tells you whether the property pays for itself.</p>
@@ -158,7 +191,18 @@ td:not(:first-child),th:not(:first-child){white-space:nowrap}
     <p class="note">Red is where the property loses money, the gold mark is the occupancy you assumed. Updates as you type.</p>
   </aside>
 </main>
-<footer class="foot"><span>Made by <a href="https://hosterling.com">Hosterling</a>, bookkeeping and operations for short-term rental hosts.</span><a href="https://github.com/jcgarcianaranjo/property-profitability-calculator">Source on GitHub</a></footer>
+<footer>
+  <div class="wrap">
+    <div class="brand"><img src="hosterling-logo-dark.png" alt="Hosterling" width="85" height="28"><p style="margin:0;max-width:34ch">Bookkeeping and operations for short-term rental hosts.</p></div>
+    <div><h5>Product</h5><ul><li><a href="https://hosterling.com/features">Features</a></li><li><a href="https://hosterling.com/#compare">Compare</a></li><li><a href="https://hosterling.com/#pricing">Pricing</a></li><li><a href="https://hosterling.com/login">Log in</a></li></ul></div>
+    <div><h5>Resources</h5><ul><li><a href="https://hosterling.com/learn">Learn</a></li><li><a href="https://hosterling.com/guides">Guides</a></li><li><a href="https://hosterling.com/uses">Use cases</a></li><li><a href="https://jcgarcianaranjo.github.io/property-profitability-calculator/" target="_blank" rel="noopener">Profitability calculator</a></li></ul></div>
+    <div><h5>Company</h5><ul><li><a href="https://hosterling.com/about">About</a></li><li><a href="https://hosterling.com/contact">Contact</a></li></ul></div>
+    <div><h5>Legal</h5><ul><li><a href="https://hosterling.com/privacy">Privacy</a></li><li><a href="https://hosterling.com/terms">Terms</a></li><li><a href="https://hosterling.com/sms-terms">SMS terms</a></li></ul></div>
+    <div><h5>Find us</h5><ul><li><a href="https://www.facebook.com/hosterling" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://www.instagram.com/hosterling.str/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.crunchbase.com/organization/hosterling" target="_blank" rel="noopener">Crunchbase</a></li><li><a href="https://www.trustpilot.com/review/hosterling.com" target="_blank" rel="noopener">Trustpilot</a></li><li><a href="https://www.g2.com/products/hosterling" target="_blank" rel="noopener">G2</a></li></ul></div>
+    <div><h5>Independent reviews</h5><ul><li><a href="https://strspecialist.com/reviews/hosterling-airbnb-accounting-review" target="_blank" rel="noopener">STR Specialist</a></li></ul></div>
+    <div class="bot"><span>© 2026 Hosterling</span><a href="https://github.com/jcgarcianaranjo/property-profitability-calculator">Source on GitHub</a></div>
+  </div>
+</footer>
 <script>
 {
 const CATS=['Advertising','Auto and travel','Cleaning and maintenance','Commissions','Insurance','Legal and other professional fees','Management fees','Repairs','Supplies','Taxes','Utilities','Other'];
@@ -309,6 +353,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),d=e.
   else if(e.target.id==='clear'){S=clone(EMPTY);step=0;render()}
   else if(e.target.id==='reload'){S=clone(SAMPLE);render()}});
 render();
+const nav=$('nav'),onScroll=()=>nav.classList.toggle('solid',scrollY>8);onScroll();addEventListener('scroll',onScroll,{passive:true});
 }
 </script>
 </body>
